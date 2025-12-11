@@ -2,7 +2,7 @@ import axios from 'axios';
 
 // Create axios instance
 const api = axios.create({
-    baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5000',
+    baseURL: import.meta.env.VITE_API_URL || 'http://localhost:3001/api/v1',
     timeout: 10000,
     headers: {
         'Content-Type': 'application/json',
@@ -45,45 +45,51 @@ api.interceptors.response.use(
 );
 
 // ========== DASHBOARD API ==========
-export const getDashboardStats = () => api.get('/admin/dashboard');
-export const getCompaniesForMap = () => api.get('/admin/dashboard/map');
+export const getDashboardStats = () => api.get('/dashboard');
+export const getCompaniesForMap = () => api.get('/dashboard/map');
 
 // ========== COMPANIES API ==========
-export const getCompanies = (params) => api.get('/admin/empresas', { params });
-export const getCompanyById = (id) => api.get(`/admin/empresas/${id}`);
-export const createCompany = (data) => api.post('/admin/empresas', data);
-export const updateCompany = (id, data) => api.put(`/admin/empresas/${id}`, data);
-export const deleteCompany = (id) => api.delete(`/admin/empresas/${id}`);
+export const getCompanies = (params) => api.get('/empresas', { params });
+export const getCompanyById = (id) => api.get(`/empresas/${id}`);
+export const createCompany = (data) => api.post('/empresas', data);
+export const updateCompany = (id, data) => api.put(`/empresas/${id}`, data);
+export const deleteCompany = (id) => api.delete(`/empresas/${id}`);
 export const validateCompany = (id, validado) =>
-    api.put(`/admin/empresas/${id}/validate`, { validado });
+    api.put(`/empresas/${id}/validate`, { validado });
 
 // ========== USERS API ==========
-export const getUsers = (params) => api.get('/admin/usuarios', { params });
-export const getUserById = (id) => api.get(`/admin/usuarios/${id}`);
-export const createUser = (data) => api.post('/admin/usuarios', data);
-export const updateUser = (id, data) => api.put(`/admin/usuarios/${id}`, data);
-export const deleteUser = (id) => api.delete(`/admin/usuarios/${id}`);
+export const getUsers = (params) => api.get('/usuarios', { params });
+export const getUserById = (id) => api.get(`/usuarios/${id}`);
+export const createUser = (data) => api.post('/usuarios', data);
+export const updateUser = (id, data) => api.put(`/usuarios/${id}`, data);
+export const deleteUser = (id) => api.delete(`/usuarios/${id}`);
 export const resetPassword = (id, newPassword) =>
-    api.post(`/admin/usuarios/${id}/reset-password`, { newPassword });
+    api.post(`/usuarios/${id}/reset-password`, { newPassword });
 export const assignRole = (id, rol) =>
-    api.put(`/admin/usuarios/${id}/assign-role`, { rol });
+    api.put(`/usuarios/${id}/assign-role`, { rol });
 
 // ========== NEWS API ==========
-export const getNews = (params) => api.get('/admin/noticias', { params });
-export const getNewsById = (id) => api.get(`/admin/noticias/${id}`);
-export const createNews = (data) => api.post('/admin/noticias', data);
-export const updateNews = (id, data) => api.put(`/admin/noticias/${id}`, data);
-export const deleteNews = (id) => api.delete(`/admin/noticias/${id}`);
+export const getNews = (params) => api.get('/noticias', { params });
+export const getNewsById = (id) => api.get(`/noticias/${id}`);
+export const createNews = (data) => {
+    const config = data instanceof FormData ? { headers: { 'Content-Type': 'multipart/form-data' } } : {};
+    return api.post('/noticias', data, config);
+};
+export const updateNews = (id, data) => {
+    const config = data instanceof FormData ? { headers: { 'Content-Type': 'multipart/form-data' } } : {};
+    return api.put(`/noticias/${id}`, data, config);
+};
+export const deleteNews = (id) => api.delete(`/noticias/${id}`);
 export const changeNewsStatus = (id, estado) =>
-    api.put(`/admin/noticias/${id}/status`, { estado });
+    api.put(`/noticias/${id}/validar`, { accion: 'validar' }); // This needs adjustment based on backend logic
 
 // ========== SERVICES API ==========
-export const getServices = (params) => api.get('/admin/servicios', { params });
-export const getServiceById = (id) => api.get(`/admin/servicios/${id}`);
-export const createService = (data) => api.post('/admin/servicios', data);
-export const updateService = (id, data) => api.put(`/admin/servicios/${id}`, data);
-export const deleteService = (id) => api.delete(`/admin/servicios/${id}`);
+export const getServices = (params) => api.get('/servicios', { params });
+export const getServiceById = (id) => api.get(`/servicios/${id}`);
+export const createService = (data) => api.post('/servicios', data);
+export const updateService = (id, data) => api.put(`/servicios/${id}`, data);
+export const deleteService = (id) => api.delete(`/servicios/${id}`);
 export const toggleServiceAvailability = (id) =>
-    api.put(`/admin/servicios/${id}/toggle`);
+    api.put(`/servicios/${id}/toggle`);
 
 export default api;

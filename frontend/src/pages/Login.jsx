@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import axios from '../services/api'; // Import the configured axios instance
 import {
     Box,
     Card,
@@ -27,22 +28,20 @@ export default function Login() {
         setLoading(true);
 
         try {
-            // TODO: Replace with actual authentication API call
-            // For now, this is a placeholder
-            // In production, this should call the authentication system API
-
-            // Simulated login - replace with actual API call
             if (email && password) {
-                // Mock successful login
-                const mockToken = 'mock-jwt-token';
-                const mockUser = {
-                    id: 1,
-                    nombre: 'Administrador',
-                    email: email,
-                    rol: 'admin',
-                };
+                const response = await axios.post('/auth/login', {
+                    email,
+                    contrasena: password
+                });
 
-                login(mockToken, mockUser);
+                const { accessToken, usuario } = response.data;
+
+                if (usuario.rol !== 'admin') {
+                    setError('Acceso denegado. Este panel es solo para administradores.');
+                    return;
+                }
+
+                login(accessToken, usuario);
                 navigate('/dashboard');
             } else {
                 setError('Por favor complete todos los campos');
